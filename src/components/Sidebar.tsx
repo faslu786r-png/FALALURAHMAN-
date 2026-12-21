@@ -9,7 +9,8 @@ import {
   MessageSquare, 
   Trophy, 
   BookOpen, 
-  ShieldCheck 
+  ShieldCheck,
+  Lamp
 } from "lucide-react";
 import { Language } from "../types";
 import { UI_TRANSLATIONS } from "../data/courses";
@@ -34,6 +35,7 @@ export default function Sidebar({ activeTab, setActiveTab, language }: SidebarPr
     { id: "interviews", label: t.interviews, icon: ShieldCheck },
     { id: "jobs", label: t.jobs, icon: Briefcase },
     { id: "community", label: t.community, icon: MessageSquare },
+    { id: "desklamp", label: t.deskLamp, icon: Lamp },
   ];
 
   return (
