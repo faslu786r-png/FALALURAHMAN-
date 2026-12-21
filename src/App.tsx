@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { 
   Menu, 
   X, 
@@ -28,6 +28,9 @@ import ResumeBuilder from "./components/ResumeBuilder";
 import InterviewPrep from "./components/InterviewPrep";
 import JobBoard from "./components/JobBoard";
 import CommunityForum from "./components/CommunityForum";
+
+// three.js is large: load the 3D viewer only when its tab is opened
+const DeskLamp3D = lazy(() => import("./components/DeskLamp3D"));
 
 const DEFAULT_PROGRESS: UserProgress = {
   xp: 1500,
@@ -416,6 +419,12 @@ export default function App() {
 
           {activeTab === "community" && (
             <CommunityForum language={language} />
+          )}
+
+          {activeTab === "desklamp" && (
+            <Suspense fallback={<div className="text-sm font-mono text-slate-500">Loading 3D viewer…</div>}>
+              <DeskLamp3D language={language} />
+            </Suspense>
           )}
 
         </main>
