@@ -96,7 +96,7 @@ export default function ResumeBuilder({ progress, language, onUpdateResume }: Re
     onUpdateResume(updated);
   };
 
-  // Triggers Gemini backend resume polish proxy
+  // Triggers Claude backend resume polish proxy
   const polishResumeWithAI = async () => {
     setLoadingAI(true);
     setSuccessMsg(null);
@@ -117,6 +117,8 @@ export default function ResumeBuilder({ progress, language, onUpdateResume }: Re
         const cleanMessage = data.text;
         handleFieldChange("summary", cleanMessage.substring(0, 320) + " (Polished by CyberAI Advisor)");
         setSuccessMsg("INTELLIGENT RESTRUCTURING: AI Advisor successfully refined candidate summary & style indicators!");
+      } else {
+        setSuccessMsg("Notice: the AI Advisor could not polish this resume. Your summary was not changed.");
       }
     } catch (err) {
       console.error(err);

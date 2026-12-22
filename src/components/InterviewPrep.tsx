@@ -50,7 +50,7 @@ export default function InterviewPrep({ progress, language }: InterviewPrepProps
         })
       });
       const data = await response.json();
-      setFeedback(data.text || "Connection failed. Please configure GEMINI_API_KEY.");
+      setFeedback(data.text || "Connection failed. Please configure ANTHROPIC_API_KEY.");
     } catch (err) {
       console.error(err);
       setFeedback(`### [Simulated Evaluation Feed]

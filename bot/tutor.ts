@@ -1,10 +1,5 @@
-// AI tutor for the Telegram bot, using the same Gemini setup as server.ts.
-import { GoogleGenAI } from "@google/genai";
-
-export interface ChatTurn {
-  role: "user" | "model";
-  text: string;
-}
+// AI tutor for the Telegram bot, using the same Claude setup as server.ts.
+import { createClaudeClient, type ClaudeClient, type ClaudeTurn } from "../lib/claude";
 
 const SYSTEM_PROMPT =
   "You are the CyberAI Academy security tutor, answering in a Telegram chat. " +
@@ -13,18 +8,15 @@ const SYSTEM_PROMPT =
   "Only explain offensive techniques at a conceptual, defensive level. " +
   "Reply in the language the user writes in (for example English, Malayalam or Arabic).";
 
-// Turns kept per chat (user + model messages), so the tutor remembers recent context.
+// Turns kept per chat (user + assistant messages), so the tutor remembers recent context.
 const MAX_HISTORY = 12;
 
 export class Tutor {
-  private readonly ai: GoogleGenAI | null;
-  private readonly histories = new Map<number, ChatTurn[]>();
+  private readonly ai: ClaudeClient | null;
+  private readonly histories = new Map<number, ClaudeTurn[]>();
 
-  constructor(
-    apiKey: string | undefined,
-    private readonly model: string,
-  ) {
-    this.ai = apiKey ? new GoogleGenAI({ apiKey }) : null;
+  constructor(apiKey: string | undefined, model?: string) {
+    this.ai = createClaudeClient(apiKey, model);
   }
 
   get enabled() {
@@ -38,26 +30,21 @@ export class Tutor {
   async ask(chatId: number, question: string): Promise<string> {
     if (!this.ai) {
       return (
-        "The AI tutor isn't set up yet: GEMINI_API_KEY is missing on the server running this bot. " +
+        "The AI tutor isn't set up yet: ANTHROPIC_API_KEY is missing on the server running this bot. " +
         "You can still use /courses and /quiz."
       );
     }
 
     const history = this.histories.get(chatId) ?? [];
-    const contents = [...history, { role: "user" as const, text: question }].map((turn) => ({
-      role: turn.role,
-      parts: [{ text: turn.text }],
-    }));
-
-    const response = await this.ai.models.generateContent({
-      model: this.model,
-      contents,
-      config: { systemInstruction: SYSTEM_PROMPT },
+    const { text, answered } = await this.ai.ask({
+      system: SYSTEM_PROMPT,
+      messages: [...history, { role: "user", content: question }],
     });
-    const answer = response.text?.trim() || "Sorry, I couldn't come up with an answer. Try rephrasing the question.";
+    // Keep unanswered questions out of the history, so they don't affect later answers.
+    if (!answered) return text;
 
-    history.push({ role: "user", text: question }, { role: "model", text: answer });
+    history.push({ role: "user", content: question }, { role: "assistant", content: text });
     this.histories.set(chatId, history.slice(-MAX_HISTORY));
-    return answer;
+    return text;
   }
 }
