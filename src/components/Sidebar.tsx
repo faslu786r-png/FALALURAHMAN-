@@ -10,7 +10,8 @@ import {
   Trophy, 
   BookOpen, 
   ShieldCheck,
-  Lamp
+  Lamp,
+  Sunrise
 } from "lucide-react";
 import { Language } from "../types";
 import { UI_TRANSLATIONS } from "../data/courses";
@@ -36,6 +37,7 @@ export default function Sidebar({ activeTab, setActiveTab, language }: SidebarPr
     { id: "jobs", label: t.jobs, icon: Briefcase },
     { id: "community", label: t.community, icon: MessageSquare },
     { id: "desklamp", label: t.deskLamp, icon: Lamp },
+    { id: "world2126", label: t.world2126, icon: Sunrise },
   ];
 
   return (
