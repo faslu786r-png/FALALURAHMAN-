@@ -1,8 +1,9 @@
 // CyberAI Academy Telegram bot.
-// Run with `npm run bot`. Needs TELEGRAM_BOT_TOKEN; GEMINI_API_KEY turns on the AI tutor.
+// Run with `npm run bot`. Needs TELEGRAM_BOT_TOKEN; ANTHROPIC_API_KEY turns on the AI tutor.
 import dotenv from "dotenv";
 import { TelegramApiError, TelegramClient, type TgCallbackQuery, type TgMessage, type TgUpdate } from "./telegram";
 import { Tutor } from "./tutor";
+import { DEFAULT_CLAUDE_MODEL } from "../claude";
 import { checkAnswer, coursesText, randomQuestion } from "./content";
 
 dotenv.config();
@@ -22,7 +23,7 @@ const allowedChats = new Set(
 );
 
 const telegram = new TelegramClient(token, process.env.TELEGRAM_API_BASE || undefined);
-const tutor = new Tutor(process.env.GEMINI_API_KEY, process.env.GEMINI_MODEL || "gemini-3.5-flash");
+const tutor = new Tutor(process.env.ANTHROPIC_API_KEY, process.env.CLAUDE_MODEL?.trim() || DEFAULT_CLAUDE_MODEL);
 
 const COMMANDS = [
   { command: "start", description: "Welcome and what I can do" },
@@ -152,7 +153,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 async function main() {
   const me = await telegram.getMe();
   console.log(`Logged in as @${me.username}.`);
-  if (!tutor.enabled) console.warn("GEMINI_API_KEY is not set: the AI tutor is off, /courses and /quiz still work.");
+  if (!tutor.enabled) console.warn("ANTHROPIC_API_KEY is not set: the AI tutor is off, /courses and /quiz still work.");
   if (allowedChats.size > 0) console.log(`Only these chats can use the bot: ${[...allowedChats].join(", ")}`);
 
   await telegram.setMyCommands(COMMANDS).catch((err) => console.warn("Could not set the command menu:", err.message));

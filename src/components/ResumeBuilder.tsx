@@ -96,12 +96,12 @@ export default function ResumeBuilder({ progress, language, onUpdateResume }: Re
     onUpdateResume(updated);
   };
 
-  // Triggers Gemini backend resume polish proxy
+  // Triggers the Claude backend resume polish proxy
   const polishResumeWithAI = async () => {
     setLoadingAI(true);
     setSuccessMsg(null);
     try {
-      const response = await fetch("/api/gemini/resume-polish", {
+      const response = await fetch("/api/ai/resume-polish", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -117,6 +117,8 @@ export default function ResumeBuilder({ progress, language, onUpdateResume }: Re
         const cleanMessage = data.text;
         handleFieldChange("summary", cleanMessage.substring(0, 320) + " (Polished by CyberAI Advisor)");
         setSuccessMsg("INTELLIGENT RESTRUCTURING: AI Advisor successfully refined candidate summary & style indicators!");
+      } else {
+        setSuccessMsg(data.error || "Could not polish resume.");
       }
     } catch (err) {
       console.error(err);

@@ -1,9 +1,10 @@
-// AI tutor for the Telegram bot, using the same Gemini setup as server.ts.
-import { GoogleGenAI } from "@google/genai";
+// AI tutor for the Telegram bot, using the same Claude setup as server.ts.
+import type Anthropic from "@anthropic-ai/sdk";
+import { askClaude, createClaudeClient, REFUSAL_TEXT } from "../claude";
 
 export interface ChatTurn {
-  role: "user" | "model";
-  text: string;
+  role: "user" | "assistant";
+  content: string;
 }
 
 const SYSTEM_PROMPT =
@@ -13,18 +14,18 @@ const SYSTEM_PROMPT =
   "Only explain offensive techniques at a conceptual, defensive level. " +
   "Reply in the language the user writes in (for example English, Malayalam or Arabic).";
 
-// Turns kept per chat (user + model messages), so the tutor remembers recent context.
+// Turns kept per chat (user + assistant messages), so the tutor remembers recent context.
 const MAX_HISTORY = 12;
 
 export class Tutor {
-  private readonly ai: GoogleGenAI | null;
+  private readonly ai: Anthropic | null;
   private readonly histories = new Map<number, ChatTurn[]>();
 
   constructor(
     apiKey: string | undefined,
     private readonly model: string,
   ) {
-    this.ai = apiKey ? new GoogleGenAI({ apiKey }) : null;
+    this.ai = createClaudeClient(apiKey);
   }
 
   get enabled() {
@@ -38,25 +39,24 @@ export class Tutor {
   async ask(chatId: number, question: string): Promise<string> {
     if (!this.ai) {
       return (
-        "The AI tutor isn't set up yet: GEMINI_API_KEY is missing on the server running this bot. " +
+        "The AI tutor isn't set up yet: ANTHROPIC_API_KEY is missing on the server running this bot. " +
         "You can still use /courses and /quiz."
       );
     }
 
     const history = this.histories.get(chatId) ?? [];
-    const contents = [...history, { role: "user" as const, text: question }].map((turn) => ({
-      role: turn.role,
-      parts: [{ text: turn.text }],
-    }));
-
-    const response = await this.ai.models.generateContent({
+    const reply = await askClaude(this.ai, {
       model: this.model,
-      contents,
-      config: { systemInstruction: SYSTEM_PROMPT },
+      system: SYSTEM_PROMPT,
+      messages: [...history, { role: "user", content: question }],
     });
-    const answer = response.text?.trim() || "Sorry, I couldn't come up with an answer. Try rephrasing the question.";
+    // Leave a declined question out of the history, or it could get later ones declined too.
+    if (reply.refused) return REFUSAL_TEXT;
+    // The API rejects empty messages, so don't remember an empty answer either.
+    if (!reply.text) return "Sorry, I couldn't come up with an answer. Try rephrasing the question.";
 
-    history.push({ role: "user", text: question }, { role: "model", text: answer });
+    const answer = reply.text;
+    history.push({ role: "user", content: question }, { role: "assistant", content: answer });
     this.histories.set(chatId, history.slice(-MAX_HISTORY));
     return answer;
   }
