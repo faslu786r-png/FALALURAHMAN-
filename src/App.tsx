@@ -31,6 +31,7 @@ import CommunityForum from "./components/CommunityForum";
 
 // three.js is large: load the 3D viewer only when its tab is opened
 const DeskLamp3D = lazy(() => import("./components/DeskLamp3D"));
+const World2126 = lazy(() => import("./components/World2126"));
 
 const DEFAULT_PROGRESS: UserProgress = {
   xp: 1500,
@@ -424,6 +425,12 @@ export default function App() {
           {activeTab === "desklamp" && (
             <Suspense fallback={<div className="text-sm font-mono text-slate-500">Loading 3D viewer…</div>}>
               <DeskLamp3D language={language} />
+            </Suspense>
+          )}
+
+          {activeTab === "world2126" && (
+            <Suspense fallback={<div className="text-sm font-mono text-slate-500">Loading artwork…</div>}>
+              <World2126 language={language} />
             </Suspense>
           )}
 
