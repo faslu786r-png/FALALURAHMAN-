@@ -38,7 +38,7 @@ export default function AITutor({ progress, language }: AITutorProps) {
     setLoading(true);
 
     try {
-      const response = await fetch("/api/gemini/chat", {
+      const response = await fetch("/api/ai/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -52,7 +52,7 @@ export default function AITutor({ progress, language }: AITutorProps) {
       setMessages([...nextMsgs, { role: 'assistant', content: data.text || "API connection lost. Please verify backend state." }] as any);
     } catch (err) {
       console.error(err);
-      setMessages([...nextMsgs, { role: 'assistant', content: "Host unreachable. Please verify GEMINI_API_KEY is configured in the Secrets panel." }] as any);
+      setMessages([...nextMsgs, { role: 'assistant', content: "Host unreachable. Please verify ANTHROPIC_API_KEY is configured in the Secrets panel." }] as any);
     } finally {
       setLoading(false);
     }
@@ -74,7 +74,7 @@ export default function AITutor({ progress, language }: AITutorProps) {
             <Bot className="text-cyan-400 w-5.5 h-5.5 animate-pulse" /> CyberAI Academy Assistant
           </h2>
           <p className="text-slate-400 text-xs mt-1">
-            Accelerate your studies using our integrated real-time Gemini security reference assistant.
+            Accelerate your studies using our integrated real-time Claude security reference assistant.
           </p>
         </div>
 
